@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5500"
 
     model_config = SettingsConfigDict(env_file=".env")
+    gemini_ocr_model: str
 
 
 settings = Settings()
