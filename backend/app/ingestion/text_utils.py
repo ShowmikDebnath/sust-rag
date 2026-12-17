@@ -28,10 +28,7 @@ MEMO_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# "Session: 2024-2025" or "সেশন-২০২৪-২০২৫" (after digit conversion).
-SESSION_PATTERN = re.compile(
-    r"(?:Session|সেশন)\s*[:\-]?\s*(\d{4})\s*[-–]\s*(\d{4})", re.IGNORECASE
-)
+
 
 # Words that suggest a notice replaces an earlier one.
 REVISION_WORDS = [
@@ -77,10 +74,21 @@ def extract_memo_number(text: str) -> str | None:
     return match.group(1).rstrip("/") if match else None
 
 
+# Any "2024-2025" style range: two years in a row.
+YEAR_RANGE = re.compile(r"(\d{4})\s*[-–]\s*(\d{4})")
+
+
 def extract_session(text: str) -> str | None:
-    """Find the academic session, e.g. '2024-2025'."""
-    match = SESSION_PATTERN.search(normalize_digits(text))
-    return f"{match.group(1)}-{match.group(2)}" if match else None
+    """Find the academic session, e.g. '2024-2025'.
+    If the text mentions several different sessions, there is no single
+    session, so return None and let the admin decide."""
+    text = normalize_digits(text)
+    sessions = {
+        f"{start}-{end}"
+        for start, end in YEAR_RANGE.findall(text)
+        if int(end) == int(start) + 1  # only consecutive years look like sessions
+    }
+    return sessions.pop() if len(sessions) == 1 else None
 
 
 def detect_revised(text: str) -> bool:
@@ -108,3 +116,24 @@ def detect_language(text: str) -> str | None:
 def file_fingerprint(data: bytes) -> str:
     """SHA-256 hash of the file bytes. Identical files give identical hashes."""
     return hashlib.sha256(data).hexdigest()
+# Words that usually appear in the line that names a document.
+TITLE_WORDS = [
+    "routine", "notice", "syllabus", "schedule", "regulation",
+    "বিজ্ঞপ্তি", "রুটিন", "সিলেবাস", "প্রজ্ঞাপন",
+]
+
+
+def guess_title(text: str) -> str:
+    """Guess a title: the first line containing a title word,
+    otherwise the first non-empty line. The admin can edit it later."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    for line in lines:
+        if any(word in line.lower() for word in TITLE_WORDS):
+            return line[:300]
+    return lines[0][:300] if lines else "Untitled document"
+
+
+
+
+
+

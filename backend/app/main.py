@@ -2,11 +2,14 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from app.api import documents
 
 from app.core.config import settings
 from app.db.session import get_db
 
 app = FastAPI(title="SUST-RAG")
+
+app.include_router(documents.router)
 
 app.add_middleware(
     CORSMiddleware,

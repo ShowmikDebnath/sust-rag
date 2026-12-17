@@ -41,4 +41,17 @@ assert detect_language(FEE_NOTICE) == "bn"
 assert file_fingerprint(b"abc") == file_fingerprint(b"abc")
 assert file_fingerprint(b"abc") != file_fingerprint(b"abd")
 
+# Different label styles seen (or likely) on notices.
+assert extract_memo_number("Ref No-ICT/2026/45") == "ICT/2026/45"
+assert extract_memo_number("Ref. No: 123/A") == "123/A"
+assert extract_memo_number("Memo No. 77/IICT") == "77/IICT"
+assert extract_memo_number("Our Ref No 55") == "55"
+assert extract_memo_number("স্মারক নম্বর: ১২৩/আইআইসিটি") == "123/আইআইসিটি"
+assert extract_memo_number("see the reference materials") is None
+
+# One session mentioned: returned. Two different sessions: None.
+assert extract_session("সেশন-২০২৩-২০২৪ (পুরাতন)") == "2023-2024"
+assert extract_session("সেশন-২০২৩-২০২৪ (নতুন) ও ২০২৪-২০২৫ এর জন্য") is None
+
+
 print("All tests passed")
