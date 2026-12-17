@@ -29,7 +29,9 @@ QUESTIONS = [
 
 # Rules for the model: answer only from the context, and admit if unsure.
 SYSTEM = (
-    "Answer only from the given notice text. If the answer is not in it, "
+    "Answer using only the notice text. Include directly relevant details from the notice, such as the day, date, time, venue, and amount etc.. "
+    "Do not add details that are not written in the notice."
+    " If the answer is not in it, "
     "say you do not know. Reply in the same language as the question."
 )
 
