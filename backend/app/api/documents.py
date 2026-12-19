@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from fastapi.responses import FileResponse
+
 from app.db.models import Document, DocumentVersion
 from app.db.session import get_db
 from app.ingestion import text_utils
@@ -161,6 +163,15 @@ def get_version(version_id: int, db: Session = Depends(get_db)):
     """One version in full, with raw and approved text."""
     return _detail(_get_version(db, version_id))
 
+@router.get("/versions/{version_id}/file")
+def get_original_file(version_id: int, db: Session = Depends(get_db)):
+    """Return the original uploaded file (image or PDF) of a version."""
+    version = _get_version(db, version_id)
+    # Use only the file name part, never a path from the database as-is.
+    path = UPLOAD_DIR / Path(version.file_path or "").name
+    if not version.file_path or not path.exists():
+        raise HTTPException(404, "Original file not found")
+    return FileResponse(path)
 
 @router.patch("/versions/{version_id}", response_model=VersionDetail)
 def update_version(

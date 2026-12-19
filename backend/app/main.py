@@ -17,7 +17,11 @@ app.include_router(ask.router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    # localhost and 127.0.0.1 count as different origins for browsers.
+    allow_origins=[
+        settings.frontend_origin,
+        settings.frontend_origin.replace("localhost", "127.0.0.1"),
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
