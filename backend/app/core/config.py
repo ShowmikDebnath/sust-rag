@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env")
     gemini_ocr_model: str
+    embedding_model: str = "BAAI/bge-m3"
 
 
 settings = Settings()

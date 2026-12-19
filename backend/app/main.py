@@ -6,10 +6,12 @@ from app.api import documents
 
 from app.core.config import settings
 from app.db.session import get_db
+from app.api import search
 
 app = FastAPI(title="SUST-RAG")
 
 app.include_router(documents.router)
+app.include_router(search.router)
 
 app.add_middleware(
     CORSMiddleware,

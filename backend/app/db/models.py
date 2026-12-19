@@ -7,6 +7,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from pgvector.sqlalchemy import Vector
 
 
 class Document(Base):
@@ -93,3 +94,21 @@ class DocumentVersion(Base):
     document: Mapped["Document"] = relationship(back_populates="versions")
 
 
+# Size of the vectors produced by bge-m3. Changing the model means
+# changing this number and re-creating the chunks table.
+EMBED_DIM = 1024
+
+
+class Chunk(Base):
+    """A searchable piece of an approved version's text, with its vector."""
+
+    __tablename__ = "chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    version_id: Mapped[int] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True
+    )
+    chunk_index: Mapped[int]            # position inside the version (0, 1, 2...)
+    content: Mapped[str] = mapped_column(Text)   # includes the title header
+    # The meaning of the text, as a list of 1024 numbers.
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBED_DIM))

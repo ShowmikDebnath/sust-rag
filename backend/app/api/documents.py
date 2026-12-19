@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from pathlib import Path
+from app.ingestion.indexing import index_version
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import func, select
@@ -224,6 +225,7 @@ def approve_version(
     version.approved_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(version)
+    index_version(db, version)  # make the approved text searchable
     return _detail(version)
 
 
