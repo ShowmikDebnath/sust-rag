@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUST-RAG · Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>SUST-RAG</h1>
+      <nav><a href="index.html">Ask</a><a href="admin.html" class="active">Admin</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap admin">
+    <section class="panel">
+      <h2>Upload a notice</h2>
+      <div class="row">
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.pdf">
+        <button id="upload-button">Upload</button>
+      </div>
+      <p id="upload-status" class="status"></p>
+
+      <h2>Versions</h2>
+      <select id="status-filter">
+        <option value="draft">Drafts</option>
+        <option value="approved">Approved</option>
+        <option value="superseded">Superseded</option>
+        <option value="">All</option>
+      </select>
+      <ul id="version-list" class="list"></ul>
+    </section>
+
+    <section class="panel" id="detail">
+      <p class="muted">Select a version to review it.</p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

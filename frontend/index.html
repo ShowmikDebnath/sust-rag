@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUST-RAG · Ask about notices</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>SUST-RAG</h1>
+      <nav><a href="index.html" class="active">Ask</a><a href="admin.html">Admin</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="intro">
+      Ask about SUST notices in Bangla or English. Answers come only from
+      approved notices, with their sources.
+    </p>
+    <form id="ask-form" class="ask">
+      <input id="question" type="text" maxlength="500" required autocomplete="off"
+             placeholder="e.g. When is the Cloud Computing exam?">
+      <button id="ask-button" type="submit">Ask</button>
+    </form>
+    <div id="examples" class="chips"></div>
+    <section id="result" aria-live="polite"></section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
+

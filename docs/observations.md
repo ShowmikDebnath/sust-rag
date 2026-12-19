@@ -138,6 +138,23 @@ Entry format: ID | Date | Area | What happened | Evidence | Decision | Use in re
 
 ---
 
+### O-13 | Table-like documents (course registration list)
+- **What happened:** A scanned student registration list (38 rows, 5 courses
+  each) was uploaded and approved. Questions "registration number of <student>"
+  and "how many students registered" returned not-found (best score below 0.5).
+- **Causes:** (1) lookup by name needs keyword matching, not semantic search;
+  (2) counting needs aggregation over rows, which retrieval cannot do;
+  (3) OCR splits table cells (registration numbers were printed over two lines).
+- **Decision:** Route table-like questions to a structured database (Text-to-SQL)
+  fed by admin-confirmed rows; add BM25 for exact-name lookups.
+- **Privacy:** The document holds personal data; removed from the demo database,
+  and fake names are used in all shared material. Student-level data needs login
+  and role-based rules.
+- **Report:** Motivating example for the query router and for hybrid retrieval.
+
+
+---
+
 ## Open questions to answer with experiments
 
 - Does hybrid retrieval (BM25 + vectors + re-ranking) beat plain vector search
