@@ -11,7 +11,7 @@ def index_version(db: Session, version: DocumentVersion) -> int:
     """(Re)build the chunks of one version. Returns how many were stored."""
     doc = version.document
     # Every chunk starts with the title and session, so it carries context.
-    header = f"{doc.title} (session {doc.session or 'n/a'})"
+    header = f"{doc.title} (session {doc.session})" if doc.session else doc.title
     texts = chunk_text(version.approved_text or "", header)
     vectors = embed_passages(texts)
 
