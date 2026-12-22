@@ -1,3 +1,4 @@
+
 const DOC_TYPES = ["notice", "routine", "fee_notice", "syllabus", "regulation", "other"];
 
 const listEl = document.getElementById("version-list");
@@ -180,6 +181,10 @@ function renderDetail(v, approvedVersions) {
     el("div", { class: "detail-grid" },
       el("div", { class: "left" }, preview),
       el("div", { class: "right" },
+        isDraft
+          ? el("p", { class: "warn" },
+              "Check dates, amounts and numbers against the original scan before approving.")
+          : null,
         field("Title", title),
         field("Type", docType),
         field("Program", program),
@@ -203,8 +208,6 @@ function renderDetail(v, approvedVersions) {
 }
 
 loadList();
-
-
 
 
 

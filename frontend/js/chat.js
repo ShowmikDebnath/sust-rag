@@ -27,11 +27,12 @@ async function ask(question) {
   input.value = question;
   button.disabled = true;
   result.replaceChildren(
-    el("p", { class: "muted" }, "Searching the notices… (the first question can take a minute while the model loads)")
+    el("p", { class: "muted" },
+       "Searching the notices… (the first question can take a minute while the model loads)")
   );
   try {
     const data = await sendJson("POST", "/ask", { question });
-    render(data);
+    render(data, question);
   } catch (error) {
     result.replaceChildren(el("p", { class: "error" }, error.message));
   } finally {
@@ -42,14 +43,15 @@ async function ask(question) {
 // Turn the answer text into page elements:
 //   [2]        becomes a button that jumps to source 2
 //   **bold**   becomes bold text
-// Everything else stays plain text.
+// Everything else stays plain text (never parsed as HTML).
 function renderAnswerText(text) {
   const parts = text.split(/(\[\d+\]|\*\*[^*]+\*\*)/g);
   return parts.map((part) => {
     const cite = part.match(/^\[(\d+)\]$/);
     if (cite) {
       return el("button", { type: "button", class: "cite",
-                            onclick: () => showSource(cite[1]) }, part);
+                            "aria-label": "Source " + cite[1],
+                            onclick: () => showSource(cite[1]) }, cite[1]);
     }
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return el("strong", {}, part.slice(2, -2));
@@ -73,35 +75,47 @@ const REASONS = {
   model_not_found: "Related notices were found, but they do not contain the answer.",
 };
 
-function render(data) {
+function render(data, question) {
+  const answered = !data.abstained;
+  const count = data.sources.length;
+
+  // Left side: the question, the answer and the trust line.
   const answerCard = el(
-    "div",
-    { class: "card " + (data.abstained ? "abstained" : "answered") },
-    el("div", { class: "badge " + (data.abstained ? "superseded" : "approved") },
-       data.abstained ? "Not found" : "Answer"),
+    "section",
+    { class: "card " + (answered ? "answered" : "abstained") },
+    el("span", { class: "badge " + (answered ? "approved" : "draft") },
+       answered ? "Answer" : "Not found"),
+    el("p", { class: "q" }, question),
     el("p", { class: "answer" }, renderAnswerText(data.answer)),
-    data.abstained && REASONS[data.abstain_reason]
+    !answered && REASONS[data.abstain_reason]
       ? el("p", { class: "muted" }, REASONS[data.abstain_reason]) : null,
-    data.top_score !== null
-      ? el("p", { class: "muted small" }, `Best match score: ${data.top_score}`) : null,
+    el("div", { class: "trust" },
+      answered
+        ? el("span", {}, el("b", {}, "Grounded"),
+             ` in ${count} approved ${count === 1 ? "source" : "sources"}`)
+        : null,
+      data.top_score !== null
+        ? el("span", {}, "Best match ", el("b", {}, String(data.top_score)))
+        : null)
   );
 
+  // Right side: one card per source, open by default.
   const sourceCards = data.sources.map((s) =>
-    el("details", { class: "source", id: "source-" + s.number },
-      el("summary", {},
-        `[${s.number}] ${s.title}`,
-        el("span", { class: "muted small" },
-           ` · version ${s.version_number}` +
-           (s.notice_date ? ` · notice date ${s.notice_date}` : "") +
-           ` · score ${s.score}`)),
+    el("details", { class: "source", id: "source-" + s.number, open: true },
+      el("summary", {}, el("span", { class: "n" }, s.number), s.title),
+      el("p", { class: "muted small" },
+         `Version ${s.version_number}` +
+         (s.notice_date ? ` · notice date ${s.notice_date}` : "") +
+         ` · match ${s.score}`),
       el("pre", {}, s.text))
   );
 
   result.replaceChildren(
-    answerCard,
-    sourceCards.length ? el("h2", {}, "Sources") : null,
-    ...sourceCards
+    el("div", { class: "results" + (count ? "" : " single") },
+      answerCard,
+      count ? el("aside", {}, el("h2", { class: "serif" }, "Sources"), ...sourceCards) : null),
+    el("p", { class: "note" },
+       "If the notices do not contain the answer, you will see a clear “Not found” and never a guess.")
   );
 }
-
 

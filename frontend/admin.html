@@ -3,27 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SUST-RAG · Admin</title>
+  <title>AskAboutSUST · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="top">
-    <div class="wrap">
-      <h1>SUST-RAG</h1>
-      <nav><a href="index.html">Ask</a><a href="admin.html" class="active">Admin</a></nav>
+    <div class="wrap wide bar">
+      <a class="brand serif" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#1F6F6B" stroke-width="2" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M8 17c2-5 4-7 6-7s4 2 6 7"/></svg>
+        AskAboutSUST
+      </a>
+      <nav><a href="ask.html">Ask</a><a class="active" href="admin.html">Admin</a></nav>
     </div>
   </header>
 
-  <main class="wrap admin">
+  <main class="wrap wide admin">
     <section class="panel">
-      <h2>Upload a notice</h2>
-      <div class="row">
+      <h2 class="serif">Upload a notice</h2>
+      <div class="drop">
+        <p>Choose a scan or PDF. The text is read automatically, then waits for your review.</p>
         <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.pdf">
-        <button id="upload-button">Upload</button>
+        <button id="upload-button" class="primary" type="button">Upload</button>
       </div>
       <p id="upload-status" class="status"></p>
 
-      <h2>Versions</h2>
+      <h2 class="serif">Notices</h2>
       <select id="status-filter">
         <option value="draft">Drafts</option>
         <option value="approved">Approved</option>
@@ -34,7 +40,7 @@
     </section>
 
     <section class="panel" id="detail">
-      <p class="muted">Select a version to review it.</p>
+      <p class="muted">Select a notice to review it.</p>
     </section>
   </main>
 
@@ -42,3 +48,7 @@
   <script src="js/admin.js"></script>
 </body>
 </html>
+
+
+
+

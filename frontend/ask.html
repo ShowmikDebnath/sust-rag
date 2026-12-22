@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AskAboutSUST · Ask</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand serif" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#1F6F6B" stroke-width="2" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M8 17c2-5 4-7 6-7s4 2 6 7"/></svg>
+        AskAboutSUST
+      </a>
+      <nav><a class="active" href="ask.html">Ask</a><a href="admin.html">Admin</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page-title serif">Ask about SUST notices, <em>in Bangla or English.</em></h1>
+    <p class="intro">Every answer comes only from approved notices, with its source right beside it.</p>
+
+    <form id="ask-form" class="ask">
+      <label for="question" style="position:absolute;left:-9999px">Your question</label>
+      <input id="question" type="text" maxlength="500" required autocomplete="off"
+             placeholder="e.g. When is the Cloud Computing exam?">
+      <button id="ask-button" type="submit">Ask</button>
+    </form>
+    <div id="examples" class="chips"></div>
+
+    <section id="result" aria-live="polite"></section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
+
+
+
