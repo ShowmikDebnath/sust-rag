@@ -16,7 +16,7 @@ Shahjalal University of Science and Technology.
 
 | Ask page | Admin review |
 |---|---|
-| ![Ask page](docs/Screenshots/2.ask_page.png) | ![Admin page](docs/Screenshots/3.Admin page.png) |
+| ![Ask page](docs/Screenshots/2.ask_page.png) | ![Admin page](docs/Screenshots/3.Admin_page.png) |
 
 ## The problem
 
@@ -185,4 +185,5 @@ student lists, are not committed and must not be indexed in a shared demo.
 ## Author
 
 Showmik Debnath, Master's in Information Technology, IICT, SUST.
+
 Supervisor: Prof. Dr. Mohammad Reza Selim.
