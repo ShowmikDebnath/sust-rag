@@ -6,3 +6,5 @@ __pycache__/
 data/*
 !data/.gitkeep
 .DS_Store
+docs/diagrams/*.png
+docs/diagrams/*.svg

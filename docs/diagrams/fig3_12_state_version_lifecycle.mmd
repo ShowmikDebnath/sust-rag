@@ -1,0 +1,13 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F2EEFB','primaryBorderColor':'#B6A6DE','lineColor':'#7C8A96','noteBkgColor':'#FBF1DC','noteBorderColor':'#E0C98A','noteTextColor':'#3B2F1A','fontFamily':'Arial'}}}%%
+stateDiagram-v2
+    direction LR
+    [*] --> Draft : upload and text extraction
+    Draft --> Draft : edit text and details
+    Draft --> Approved : approve (reviewed text saved)
+    Draft --> Deleted : delete draft
+    Approved --> Superseded : newer revision approved
+    Deleted --> [*]
+
+    note right of Draft : Not searchable. Editable.
+    note right of Approved : Searchable. Read-only.
+    note right of Superseded : Kept as history. Not searched by default.

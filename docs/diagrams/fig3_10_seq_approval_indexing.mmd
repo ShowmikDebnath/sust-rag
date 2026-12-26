@@ -1,0 +1,34 @@
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#F2EEFB','actorBorder':'#B6A6DE','actorTextColor':'#1E2A32','signalColor':'#5B6770','signalTextColor':'#1E2A32','noteBkgColor':'#FBF1DC','noteBorderColor':'#E0C98A','noteTextColor':'#3B2F1A','activationBkgColor':'#E3F2EF','fontFamily':'Arial'}}}%%
+sequenceDiagram
+    autonumber
+    actor Admin as Administrator
+    participant UI as Admin page
+    participant API as Backend API
+    participant EMB as Embedding model
+    participant DB as Database
+
+    Admin->>UI: Confirm checks, choose "new document" or "revision of ..."
+    UI->>API: Approve version
+    API->>DB: Check status is draft and reviewed text exists
+    DB-->>API: Valid
+
+    opt Revision of an earlier approved version
+        Note over API,DB: Version management
+        API->>DB: Move draft into the older document, assign next version number
+        API->>DB: Link "supersedes", mark older version as superseded
+        API->>API: Compare with older version (dates, amounts, rules)
+        API->>DB: Save differences as version conflicts
+    end
+
+    rect rgb(250, 248, 254)
+    Note over API,DB: Indexing
+    API->>API: Split reviewed text into chunks, add title header
+    API->>EMB: Embed all chunks
+    EMB-->>API: Vectors (1024 numbers per chunk)
+    API->>DB: Replace chunks and vectors of this version
+    end
+
+    API->>DB: Set status to approved, save approval time and admin
+    API->>DB: Write audit log entry
+    API-->>UI: Approved
+    UI-->>Admin: Show confirmation, version is now searchable

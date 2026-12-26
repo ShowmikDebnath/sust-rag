@@ -1,0 +1,72 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam ArrowColor #7C8A96
+skinparam actor {
+  BackgroundColor #FFF4E0
+  BorderColor #C9A15C
+  FontColor #3B2F1A
+}
+skinparam usecase {
+  BackgroundColor #F2EEFB
+  BorderColor #B6A6DE
+  FontColor #1E2A32
+}
+skinparam rectangle {
+  BackgroundColor #FBFAFE
+  BorderColor #C9D8F3
+  FontColor #1E2A32
+}
+
+actor "Student / User" as S
+actor "Administrator" as A
+
+rectangle "AskAboutSUST system" {
+  usecase "Log in\n(FR-01)" as UC1
+  usecase "Ask a question in\nBangla or English\n(FR-09, FR-13)" as UC2
+  usecase "Route the question\n(FR-06)" as UC3
+  usecase "Search notices\n(FR-04)" as UC4
+  usecase "Query academic records\n(FR-05)" as UC5
+  usecase "Verify answer and\nshow sources\n(FR-10)" as UC6
+  usecase "Report that no\nanswer was found\n(FR-11)" as UC7
+  usecase "View query history\n(FR-12)" as UC8
+  usecase "Give feedback\n(FR-12)" as UC9
+
+  usecase "Manage users and roles\n(FR-01)" as UC10
+  usecase "Upload a document\n(FR-02)" as UC11
+  usecase "Extract text and\nmetadata\n(FR-02)" as UC12
+  usecase "Review and approve\ndocument\n(FR-02)" as UC13
+  usecase "Manage document\nversions\n(FR-07)" as UC14
+  usecase "Detect changes and\nconflicts\n(FR-08)" as UC15
+  usecase "Manage academic\nrecords\n(FR-03)" as UC16
+  usecase "Review queries, feedback\nand analytics\n(FR-12)" as UC17
+}
+
+' Student side
+S -- UC1
+S -- UC2
+S -- UC8
+S -- UC9
+
+' Administrator side
+UC1 -- A
+UC10 -- A
+UC11 -- A
+UC13 -- A
+UC16 -- A
+UC17 -- A
+
+' Question answering relationships
+UC2 ..> UC3 : <<include>>
+UC2 ..> UC6 : <<include>>
+UC4 .> UC3 : <<extend>>
+UC5 .> UC3 : <<extend>>
+UC7 .> UC2 : <<extend>>
+
+' Document management relationships
+UC11 ..> UC12 : <<include>>
+UC13 ..> UC14 : <<include>>
+UC15 .> UC14 : <<extend>>
+@enduml

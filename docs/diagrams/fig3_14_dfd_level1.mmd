@@ -1,0 +1,56 @@
+%%{init: {'theme':'base','themeVariables':{'lineColor':'#7C8A96','fontFamily':'Arial'}}}%%
+flowchart LR
+    S[Student]
+    A[Administrator]
+    L[Language model service]
+
+    P1((1.0<br/>Authenticate<br/>users))
+    P2((2.0<br/>Process and manage<br/>documents))
+    P3((3.0<br/>Manage academic<br/>records))
+    P4((4.0<br/>Route question and<br/>retrieve evidence))
+    P5((5.0<br/>Generate and<br/>verify answer))
+    P6((6.0<br/>Log queries and<br/>analyse usage))
+
+    D1[("D1 Users")]
+    D2[("D2 Documents<br/>and versions")]
+    D3[("D3 Chunks and<br/>embeddings")]
+    D4[("D4 Academic<br/>records")]
+    D5[("D5 Query logs<br/>and feedback")]
+    D6[("D6 File storage")]
+
+    S -->|login details| P1
+    A -->|login details| P1
+    P1 -->|access by role| S
+    P1 -->|access by role| A
+    P1 <-->|account data| D1
+
+    A -->|"notices, corrections,<br/>approval decision"| P2
+    P2 -->|draft text and metadata| A
+    P2 -->|original files| D6
+    P2 -->|documents and versions| D2
+    P2 -->|chunks and vectors| D3
+
+    A -->|"course, student, exam<br/>and fee records"| P3
+    P3 -->|records| D4
+
+    S -->|question| P4
+    D3 -->|matching passages| P4
+    D4 -->|query results| P4
+    D2 -->|approved version details| P4
+    P4 <-->|"question and schema,<br/>generated SQL"| L
+    P4 -->|"evidence and route"| P5
+
+    P5 <-->|"prompt with evidence,<br/>generated answer"| L
+    P5 -->|"answer with sources<br/>or not found"| S
+    P5 -->|"question, route,<br/>sources, outcome"| P6
+
+    S -->|feedback| P6
+    P6 -->|logs and ratings| D5
+    P6 -->|"usage and unanswered-<br/>question reports"| A
+
+    classDef ent fill:#FFF4E0,stroke:#C9A15C,color:#3B2F1A
+    classDef proc fill:#F2EEFB,stroke:#B6A6DE,color:#1E2A32
+    classDef store fill:#FDF1E7,stroke:#E0B48A,color:#1E2A32
+    class S,A,L ent
+    class P1,P2,P3,P4,P5,P6 proc
+    class D1,D2,D3,D4,D5,D6 store

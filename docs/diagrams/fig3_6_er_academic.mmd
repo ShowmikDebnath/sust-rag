@@ -1,0 +1,81 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#E3F2EF','primaryBorderColor':'#7FBFB5','lineColor':'#7C8A96','fontFamily':'Arial'}}}%%
+erDiagram
+    DEPARTMENTS ||--o{ COURSES : offers
+    COURSES ||--o{ COURSE_PREREQUISITES : requires
+    COURSES ||--o{ COURSE_PREREQUISITES : "is required by"
+    COURSES ||--o{ COURSE_OFFERINGS : "offered as"
+    COURSE_OFFERINGS ||--o{ COURSE_REGISTRATIONS : "has registrations"
+    STUDENTS ||--o{ COURSE_REGISTRATIONS : registers
+    COURSE_OFFERINGS ||--o{ EXAM_SCHEDULE : "examined in"
+    DOCUMENT_VERSIONS ||--o{ EXAM_SCHEDULE : "source of"
+    DOCUMENT_VERSIONS ||--o{ FEE_STRUCTURE : "source of"
+    DOCUMENT_VERSIONS |o--o{ COURSE_REGISTRATIONS : "source of"
+
+    DEPARTMENTS {
+        int id PK
+        string name
+        string code UK
+    }
+    COURSES {
+        int id PK
+        string code UK "e.g. ICT 0612 5269"
+        string title
+        decimal credits
+        int department_id FK
+    }
+    COURSE_PREREQUISITES {
+        int id PK
+        int course_id FK
+        int prerequisite_id FK
+    }
+    COURSE_OFFERINGS {
+        int id PK
+        int course_id FK
+        string program
+        string session
+        string semester
+    }
+    STUDENTS {
+        int id PK
+        string registration_no UK
+        string name
+        string program
+        string session
+        int user_id FK "optional login account"
+    }
+    COURSE_REGISTRATIONS {
+        int id PK
+        int student_id FK
+        int offering_id FK
+        date hod_approval_date
+        date controller_approval_date
+        int source_version_id FK
+    }
+    EXAM_SCHEDULE {
+        int id PK
+        int offering_id FK
+        string exam_type "mid, final"
+        date exam_date
+        time start_time
+        time end_time
+        string room
+        int source_version_id FK
+    }
+    FEE_STRUCTURE {
+        int id PK
+        int source_version_id FK
+        string program
+        string session
+        string semester
+        string student_category "regular, irregular"
+        string fee_type "semester fee, per-course fee, retake fee"
+        decimal amount
+        boolean per_course
+        date payment_start
+        date payment_end
+        date late_period_end
+        decimal late_fine
+    }
+    DOCUMENT_VERSIONS {
+        int id PK
+    }

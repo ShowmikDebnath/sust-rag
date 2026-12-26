@@ -1,0 +1,64 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#FDF1E7','primaryBorderColor':'#E0B48A','lineColor':'#7C8A96','fontFamily':'Arial'}}}%%
+erDiagram
+    USERS |o--o{ QUERY_LOGS : asks
+    USERS |o--o{ FEEDBACK : gives
+    USERS ||--o{ AUDIT_LOGS : performs
+    USERS |o--o| STUDENTS : "account of"
+    QUERY_LOGS ||--o{ QUERY_SOURCES : "used evidence"
+    QUERY_LOGS ||--o{ FEEDBACK : "rated by"
+    DOCUMENT_VERSIONS ||--o{ QUERY_SOURCES : "cited in"
+
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        string role "student, admin"
+        boolean is_active
+        timestamp created_at
+    }
+    QUERY_LOGS {
+        int id PK
+        int user_id FK "empty for anonymous"
+        text question
+        string language
+        string route "documents, database, both"
+        text answer
+        boolean abstained
+        string abstain_reason "low_score, model_not_found"
+        float top_score
+        int latency_ms
+        timestamp created_at
+    }
+    QUERY_SOURCES {
+        int id PK
+        int query_log_id FK
+        int version_id FK
+        int chunk_index
+        int rank
+        float score
+        boolean cited
+    }
+    FEEDBACK {
+        int id PK
+        int query_log_id FK
+        int user_id FK
+        boolean helpful
+        text comment
+        timestamp created_at
+    }
+    AUDIT_LOGS {
+        int id PK
+        int user_id FK
+        string action "upload, edit, approve, delete"
+        string entity_type
+        int entity_id
+        json details
+        timestamp created_at
+    }
+    STUDENTS {
+        int id PK
+    }
+    DOCUMENT_VERSIONS {
+        int id PK
+    }

@@ -1,0 +1,63 @@
+flowchart LR
+    student(["Student"])
+    admin(["Administrator"])
+
+    subgraph FE["Presentation layer"]
+        ask["Ask page"]
+        adm["Admin page"]
+    end
+
+    subgraph API["Application layer<br/>FastAPI backend"]
+        qapi["Question<br/>answering API"]
+        auth["Authentication and<br/>role-based access"]
+        docapi["Document<br/>management API"]
+    end
+
+    subgraph PIPE["Processing pipelines"]
+        qry["Question answering<br/>pipeline<br/>(Figure 3.3)"]
+        ing["Document ingestion<br/>pipeline<br/>(Figure 3.2)"]
+    end
+
+    subgraph DATA["Data layer"]
+        pg[("PostgreSQL<br/>records and logs")]
+        vec[("pgvector<br/>embeddings")]
+        files[("File storage<br/>original notices")]
+    end
+
+    subgraph MODELS["AI models"]
+        ocrm["OCR engine"]
+        emb["Embedding model"]
+        llm["Language model"]
+    end
+
+    student --> ask --> qapi --> qry
+    admin --> adm --> docapi --> ing
+    auth -.- qapi
+    auth -.- docapi
+    qry --> pg
+    qry --> vec
+    ing --> pg
+    ing --> vec
+    ing --> files
+    qry -.-> emb
+    qry -.-> llm
+    ing -.-> ocrm
+    ing -.-> emb
+
+    classDef actor fill:#FFF4E0,stroke:#C9A15C,color:#3B2F1A
+    classDef ui fill:#E8F0FE,stroke:#8FB0E8,color:#1E2A32
+    classDef api fill:#E3F2EF,stroke:#7FBFB5,color:#1E2A32
+    classDef proc fill:#F2EEFB,stroke:#B6A6DE,color:#1E2A32
+    classDef store fill:#FDF1E7,stroke:#E0B48A,color:#1E2A32
+    classDef model fill:#EEF2F5,stroke:#A9B7C3,color:#1E2A32
+    class student,admin actor
+    class ask,adm ui
+    class qapi,auth,docapi api
+    class qry,ing proc
+    class pg,vec,files store
+    class ocrm,emb,llm model
+    style FE fill:#F5F8FE,stroke:#C9D8F3
+    style API fill:#F3FAF8,stroke:#BFE0DA
+    style PIPE fill:#FAF8FE,stroke:#DDD5F1
+    style DATA fill:#FFF9F3,stroke:#F0D6BC
+    style MODELS fill:#F7F9FA,stroke:#D3DCE3

@@ -1,0 +1,18 @@
+%%{init: {'theme':'base','themeVariables':{'lineColor':'#7C8A96','fontFamily':'Arial'}}}%%
+flowchart LR
+    S[Student]
+    A[Administrator]
+    L[Language model service]
+    P((0<br/>AskAboutSUST<br/>system))
+
+    S -->|"question, feedback,<br/>login details"| P
+    P -->|"answer with sources<br/>or not-found message"| S
+    A -->|"notices, corrections, approvals,<br/>academic records, login details"| P
+    P -->|"draft text and metadata,<br/>usage reports"| A
+    P -->|"prompt with evidence<br/>or table schema"| L
+    L -->|"generated answer<br/>or SQL query"| P
+
+    classDef ent fill:#FFF4E0,stroke:#C9A15C,color:#3B2F1A
+    classDef proc fill:#F2EEFB,stroke:#B6A6DE,color:#1E2A32
+    class S,A,L ent
+    class P proc

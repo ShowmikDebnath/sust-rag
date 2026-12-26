@@ -1,0 +1,59 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F2EEFB','primaryBorderColor':'#B6A6DE','lineColor':'#7C8A96','fontFamily':'Arial'}}}%%
+erDiagram
+    DOCUMENTS ||--o{ DOCUMENT_VERSIONS : "has versions"
+    DOCUMENT_VERSIONS |o--o| DOCUMENT_VERSIONS : supersedes
+    DOCUMENT_VERSIONS ||--o{ CHUNKS : "split into"
+    DOCUMENT_VERSIONS ||--o{ VERSION_CONFLICTS : "version A"
+    DOCUMENT_VERSIONS ||--o{ VERSION_CONFLICTS : "version B"
+    USERS ||--o{ DOCUMENT_VERSIONS : uploads
+    USERS |o--o{ DOCUMENT_VERSIONS : approves
+
+    DOCUMENTS {
+        int id PK
+        string title
+        string doc_type "notice, routine, fee_notice, syllabus, regulation"
+        string program
+        string session
+        string semester
+        timestamp created_at
+    }
+    DOCUMENT_VERSIONS {
+        int id PK
+        int document_id FK
+        int version_number
+        string status "draft, approved, superseded"
+        string original_filename
+        string file_path
+        string file_hash "SHA-256, duplicate detection"
+        text raw_text "OCR output"
+        text approved_text "admin-reviewed text"
+        string language "bn, en, mixed"
+        date notice_date
+        string memo_number
+        boolean marked_revised
+        int supersedes_id FK
+        int uploaded_by FK
+        int approved_by FK
+        timestamp created_at
+        timestamp approved_at
+    }
+    CHUNKS {
+        int id PK
+        int version_id FK
+        int chunk_index
+        text content
+        vector embedding "1024 dimensions"
+    }
+    VERSION_CONFLICTS {
+        int id PK
+        int version_a_id FK
+        int version_b_id FK
+        string field "what differs, e.g. fee, date"
+        string value_a
+        string value_b
+        string status "open, resolved, dismissed"
+        timestamp detected_at
+    }
+    USERS {
+        int id PK
+    }

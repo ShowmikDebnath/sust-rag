@@ -1,0 +1,29 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F2EEFB','primaryBorderColor':'#B6A6DE','lineColor':'#7C8A96','fontFamily':'Arial'}}}%%
+erDiagram
+    USERS |o--o| STUDENTS : "account of"
+    USERS ||--o{ DOCUMENT_VERSIONS : uploads
+    USERS |o--o{ DOCUMENT_VERSIONS : approves
+    USERS |o--o{ QUERY_LOGS : asks
+    USERS |o--o{ FEEDBACK : gives
+    USERS ||--o{ AUDIT_LOGS : performs
+
+    DOCUMENTS ||--o{ DOCUMENT_VERSIONS : "has versions"
+    DOCUMENT_VERSIONS |o--o| DOCUMENT_VERSIONS : supersedes
+    DOCUMENT_VERSIONS ||--o{ CHUNKS : "split into"
+    DOCUMENT_VERSIONS ||--o{ VERSION_CONFLICTS : "version A"
+    DOCUMENT_VERSIONS ||--o{ VERSION_CONFLICTS : "version B"
+    DOCUMENT_VERSIONS ||--o{ EXAM_SCHEDULE : "source of"
+    DOCUMENT_VERSIONS ||--o{ FEE_STRUCTURE : "source of"
+    DOCUMENT_VERSIONS |o--o{ COURSE_REGISTRATIONS : "source of"
+    DOCUMENT_VERSIONS ||--o{ QUERY_SOURCES : "cited in"
+
+    DEPARTMENTS ||--o{ COURSES : offers
+    COURSES ||--o{ COURSE_PREREQUISITES : requires
+    COURSES ||--o{ COURSE_PREREQUISITES : "is required by"
+    COURSES ||--o{ COURSE_OFFERINGS : "offered as"
+    COURSE_OFFERINGS ||--o{ COURSE_REGISTRATIONS : "has registrations"
+    STUDENTS ||--o{ COURSE_REGISTRATIONS : registers
+    COURSE_OFFERINGS ||--o{ EXAM_SCHEDULE : "examined in"
+
+    QUERY_LOGS ||--o{ QUERY_SOURCES : "used evidence"
+    QUERY_LOGS ||--o{ FEEDBACK : "rated by"

@@ -1,0 +1,57 @@
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#F2EEFB','actorBorder':'#B6A6DE','actorTextColor':'#1E2A32','signalColor':'#5B6770','signalTextColor':'#1E2A32','noteBkgColor':'#FBF1DC','noteBorderColor':'#E0C98A','noteTextColor':'#3B2F1A','fontFamily':'Arial'}}}%%
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant UI as Ask page
+    participant API as Backend API
+    participant RT as Query router
+    participant RET as Hybrid retrieval
+    participant SQ as Text-to-SQL
+    participant DB as Database
+    participant LLM as Language model
+
+    S->>UI: Type question (Bangla or English)
+    UI->>API: Send question
+    API->>RT: Classify question
+    RT->>RT: Detect language and intent
+    RT-->>API: Route: documents, database, or both
+
+    opt Route includes documents
+        API->>RET: Retrieve evidence
+        RET->>DB: Vector search over approved chunks
+        RET->>DB: Keyword search (BM25)
+        DB-->>RET: Candidate chunks
+        RET->>RET: Merge, re-rank, apply score threshold
+        RET-->>API: Ranked passages with scores
+    end
+
+    opt Route includes database
+        API->>SQ: Build query
+        SQ->>LLM: Question and table schema
+        LLM-->>SQ: SQL query
+        SQ->>SQ: Validate: SELECT only, allowed tables
+        SQ->>DB: Run read-only query
+        DB-->>SQ: Rows
+        SQ-->>API: Records and the SQL used
+    end
+
+    alt No evidence above the threshold
+        API-->>UI: "Not found" message
+    else Evidence found
+        API->>LLM: Question and numbered evidence, "answer only from it"
+        LLM-->>API: Answer with citations (or NOT_FOUND)
+        API->>API: Verify: citations valid, claims supported by evidence
+        alt Answer supported
+            API-->>UI: Answer with sources and confidence
+        else Not supported
+            API-->>UI: "Not found" message
+        end
+    end
+
+    UI-->>S: Show answer and sources
+    API->>DB: Save query log (route, sources, outcome)
+    opt Student rates the answer
+        S->>UI: Helpful or not helpful
+        UI->>API: Send feedback
+        API->>DB: Save feedback
+    end

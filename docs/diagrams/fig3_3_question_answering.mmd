@@ -1,0 +1,36 @@
+flowchart TB
+    subgraph A["Stage A: understanding the question"]
+        direction LR
+        student(["Student"]) --> q["Question in<br/>Bangla or English"]
+        q --> route{"Query router<br/>language and intent"}
+    end
+
+    subgraph B["Stage B: collecting evidence"]
+        direction LR
+        hyb["Hybrid retrieval<br/>vector and keyword search"] --> rank["Re-ranking"]
+        sql["Text-to-SQL with<br/>read-only validation"]
+        rank --> evid["Evidence assembly"]
+        sql --> evid
+    end
+
+    subgraph C["Stage C: answer and verification"]
+        direction LR
+        gen["Answer generation<br/>with citations"] --> verify{"Evidence<br/>sufficient?"}
+        verify -->|"yes"| out["Answer with sources"]
+        verify -->|"no"| abst["Not found message"]
+    end
+
+    A -->|"documents, database,<br/>or both"| B
+    B --> C
+
+    classDef actor fill:#FFF4E0,stroke:#C9A15C,color:#3B2F1A
+    classDef proc fill:#F2EEFB,stroke:#B6A6DE,color:#1E2A32
+    classDef gate fill:#E3F2EF,stroke:#7FBFB5,color:#1E2A32
+    classDef result fill:#E8F0FE,stroke:#8FB0E8,color:#1E2A32
+    class student actor
+    class q,hyb,rank,sql,evid,gen proc
+    class route,verify gate
+    class out,abst result
+    style A fill:#FAF8FE,stroke:#DDD5F1
+    style B fill:#FAF8FE,stroke:#DDD5F1
+    style C fill:#F3FAF8,stroke:#BFE0DA

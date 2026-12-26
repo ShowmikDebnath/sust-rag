@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph A["Stage A: reading the notice"]
+        direction LR
+        admin(["Administrator"]) --> up["1. Upload and<br/>duplicate check"]
+        up --> ext["2. Text extraction<br/>PDF text or OCR"]
+        ext --> meta["3. Metadata extraction<br/>date, memo no., session,<br/>language, revised hint"]
+    end
+
+    subgraph B["Stage B: review and indexing"]
+        direction LR
+        review["4. Admin review<br/>correct text and metadata"] --> decide{"Approve?"}
+        decide -->|"no, edit again"| review
+        decide -->|"yes"| ver["5. Version management<br/>new document or revision,<br/>conflict check"]
+        ver --> idx["6. Chunking and<br/>embedding"]
+        idx --> store[("Approved version<br/>and chunks in database")]
+    end
+
+    A -->|"draft version saved"| B
+
+    classDef actor fill:#FFF4E0,stroke:#C9A15C,color:#3B2F1A
+    classDef proc fill:#F2EEFB,stroke:#B6A6DE,color:#1E2A32
+    classDef gate fill:#E3F2EF,stroke:#7FBFB5,color:#1E2A32
+    classDef store fill:#FDF1E7,stroke:#E0B48A,color:#1E2A32
+    class admin actor
+    class up,ext,meta,ver,idx proc
+    class review,decide gate
+    class store store
+    style A fill:#FAF8FE,stroke:#DDD5F1
+    style B fill:#F3FAF8,stroke:#BFE0DA

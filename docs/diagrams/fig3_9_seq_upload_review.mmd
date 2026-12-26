@@ -1,0 +1,42 @@
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#F2EEFB','actorBorder':'#B6A6DE','actorTextColor':'#1E2A32','signalColor':'#5B6770','signalTextColor':'#1E2A32','noteBkgColor':'#FBF1DC','noteBorderColor':'#E0C98A','noteTextColor':'#3B2F1A','activationBkgColor':'#E3F2EF','fontFamily':'Arial'}}}%%
+sequenceDiagram
+    autonumber
+    actor Admin as Administrator
+    participant UI as Admin page
+    participant API as Backend API
+    participant FS as File storage
+    participant OCR as OCR engine
+    participant DB as Database
+
+    rect rgb(250, 248, 254)
+    Note over Admin,DB: A. Upload and text extraction
+    Admin->>UI: Choose notice (image or PDF)
+    UI->>API: Upload file
+    API->>API: Check file type and size, compute SHA-256 hash
+    API->>DB: Find a version with the same hash
+    alt Same file already uploaded
+        DB-->>API: Existing version found
+        API-->>UI: Duplicate error
+        UI-->>Admin: Show "already uploaded"
+    else New file
+        API->>FS: Save original file (named by hash)
+        API->>OCR: Extract text (PDF text layer or OCR)
+        OCR-->>API: Raw text
+        API->>API: Extract date, memo number, session, language, revised hint
+        API->>DB: Create document and draft version
+        DB-->>API: Draft saved
+        API-->>UI: Draft with metadata and raw text
+        UI-->>Admin: Show original scan beside extracted text
+    end
+    end
+
+    rect rgb(243, 250, 248)
+    Note over Admin,DB: B. Review and correction
+    loop Until the text and details are correct
+        Admin->>UI: Edit title, type, metadata and reviewed text
+        UI->>API: Save changes
+        API->>DB: Check status is draft, update fields
+        DB-->>API: Saved
+        API-->>UI: Updated draft
+    end
+    end

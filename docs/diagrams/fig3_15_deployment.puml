@@ -1,0 +1,55 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #7C8A96
+skinparam node {
+  BackgroundColor #F3FAF8
+  BorderColor #7FBFB5
+  FontColor #1E2A32
+}
+skinparam cloud {
+  BackgroundColor #F7F9FA
+  BorderColor #A9B7C3
+  FontColor #1E2A32
+}
+skinparam database {
+  BackgroundColor #FDF1E7
+  BorderColor #E0B48A
+  FontColor #1E2A32
+}
+skinparam artifact {
+  BackgroundColor #F2EEFB
+  BorderColor #B6A6DE
+  FontColor #1E2A32
+}
+
+node "Client device\n(student or administrator)" as client {
+  artifact "Web browser\nHTML, CSS, JavaScript" as browser
+}
+
+node "Application server\n(development machine, later a university server)" as app {
+  artifact "Static web server\nfrontend pages" as web
+  artifact "FastAPI backend\nPython, Uvicorn" as api
+  artifact "OCR engine\nTesseract, Bangla and English" as ocr
+  artifact "Embedding model\nBAAI/bge-m3, runs locally" as emb
+  database "File store\noriginal notices" as files
+}
+
+cloud "Database service\n(Supabase, PostgreSQL)" as sb {
+  database "Relational data\nusers, documents, versions,\nacademic records, logs" as pg
+  database "pgvector\nchunk embeddings" as vec
+}
+
+cloud "Model inference service\n(Groq API)" as groq {
+  artifact "Large language model\nGPT-OSS" as llm
+}
+
+browser --> web : HTTP (port 5500)
+browser --> api : REST / JSON (port 8000)
+api --> ocr : local call
+api --> emb : local call
+api --> files : read and write
+api --> pg : SQL over TLS
+api --> vec : vector search
+api --> llm : HTTPS, API key
+@enduml
